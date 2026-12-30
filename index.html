@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEXAGUARD vNext — 3D Builds Studio (offline)</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#0d131a;color:#dfe8f1;font-family:"Segoe UI",system-ui,Arial,sans-serif;overflow:hidden}
+  #c{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:none;touch-action:none}
+  #bar{position:fixed;left:0;right:0;top:0;min-height:46px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:6px 14px;background:rgba(10,15,21,.92);border-bottom:1px solid #223042;backdrop-filter:blur(6px);z-index:5}
+  #bar .brand{font-weight:800;letter-spacing:1.2px;font-size:15px;white-space:nowrap}
+  #bar .brand b{color:#00c8f8}
+  #bar .sub{font-size:12px;color:#8ea0b3;white-space:nowrap;margin-right:6px}
+  #modes{display:flex;gap:4px;flex-wrap:wrap;flex:1 1 auto}
+  #modes::-webkit-scrollbar{display:none}
+  button{background:#18222e;color:#cfdbe8;border:1px solid #2a3a4d;border-radius:7px;padding:4px 8px;font-size:11px;font-weight:600;letter-spacing:.3px;cursor:pointer;white-space:nowrap}
+  button:hover{border-color:#3f5872;color:#fff}
+  button.on{background:#0c3546;border-color:#00c8f8;color:#9fe8ff}
+  #panel{position:fixed;left:12px;top:96px;width:330px;max-height:calc(100vh - 150px);overflow:auto;background:rgba(13,19,27,.9);border:1px solid #223042;border-radius:12px;padding:12px 12px 10px;z-index:4;font-size:12.5px;line-height:1.45}
+  #info{position:fixed;right:12px;top:96px;width:292px;max-height:calc(100vh - 150px);overflow:auto;background:rgba(13,19,27,.9);border:1px solid #223042;border-radius:12px;padding:11px 12px;z-index:4;font-size:12.5px}
+  h3{margin:0 0 7px;font-size:13px;letter-spacing:1px;color:#7fe0ff}
+  p{margin:6px 0}
+  .dim{color:#8697a9;font-size:11.5px}
+  .warn{color:#ffcf7a;background:#2b2113;border:1px solid #6b4a26;border-radius:7px;padding:6px 8px;font-size:11.5px}
+  .big{font-size:22px;font-weight:800;color:#ffb057}
+  code{background:#1b2633;border-radius:4px;padding:0 4px;font-size:11px;color:#a8d8ff}
+  .row{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}
+  .row.wrap button{font-size:10.5px;padding:3px 6px}
+  .sld{display:grid;grid-template-columns:98px 1fr 56px;align-items:center;gap:7px;margin:8px 0}
+  .sld span{font-size:11.5px;color:#a9bacb}
+  .sld input{width:100%;accent-color:#00c8f8}
+  .sld b{text-align:right;color:#9fe8ff;font-size:12px;font-variant-numeric:tabular-nums}
+  .list{margin-top:6px;border-top:1px solid #1e2b3a;max-height:46vh;overflow:auto}
+  .list.bom{max-height:56vh}
+  .li{display:flex;justify-content:space-between;gap:8px;padding:4px 5px;border-bottom:1px solid #17222e;cursor:pointer;border-radius:5px}
+  .li:hover{background:#16222f}
+  .li.sel{background:#0c3546;outline:1px solid #00c8f8}
+  .li span{font-size:11.5px;color:#d5e0ec}
+  .li i{font-style:normal;font-size:10.5px;color:#7f93a8;white-space:nowrap;text-align:right}
+  .li a{color:#8fe3ff;text-decoration:none;font-size:12px}
+  .li a:hover{text-decoration:underline}
+  details{margin:2px 0}
+  summary{cursor:pointer;font-weight:700;font-size:11.5px;color:#a9d8ee;padding:3px 2px;letter-spacing:.5px}
+  summary b{color:#ffb057;margin-left:4px}
+  .kv{width:100%;border-collapse:collapse;font-size:11px}
+  .kv td{padding:3px 4px;border-bottom:1px solid #1a2634;vertical-align:top}
+  .kv td:first-child{color:#8ea0b3;white-space:nowrap}
+  .kv.val td:nth-child(2){color:#dbe6f1}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid #445;margin-right:5px;vertical-align:-1px}
+  .tag{display:inline-block;padding:1px 5px;border-radius:5px;font-size:9.5px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+  .tag.pass{background:#0e3324;color:#63e6a8;border:1px solid #1c6b49}
+  .tag.flag,.tag.open,.tag.assumed,.tag.estimate_visual{background:#33260f;color:#ffc46b;border:1px solid #6b4a26}
+  .tag.fail{background:#3a1616;color:#ff8f8f;border:1px solid #7a2a2a}
+  .tag.not_run,.tag.blocked_hw,.tag.blocked_tool,.tag.blocked_auth,.tag.not_available{background:#232a33;color:#a8b6c6;border:1px solid #3b4756}
+  #hud{position:fixed;left:12px;bottom:10px;font-size:11px;color:#7e93a8;background:rgba(10,15,21,.75);padding:4px 9px;border-radius:7px;z-index:4;letter-spacing:.3px}
+  #disc{position:fixed;right:12px;bottom:10px;font-size:10.5px;color:#6e8296;background:rgba(10,15,21,.75);padding:4px 9px;border-radius:7px;z-index:4;max-width:46vw;text-align:right}
+  #fail{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0d131a;color:#ff9c9c;z-index:9;font-size:15px;padding:30px;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar">
+  <div class="brand">HEXAGUARD <b>3D BUILDS STUDIO</b></div>
+  <div class="sub">vNext-0.1 · offline · three.js · GLB thật</div>
+  <div id="modes"></div>
+</div>
+<div id="panel"></div>
+<div id="info"></div>
+<div id="hud"></div>
+<div id="disc">Mô hình thiết kế thị giác — KHÔNG phải CAD chế tạo · Đổ thùng là KINEMATIC DEMO — NOT PHYSICS VERIFIED</div>
+<div id="fail"></div>
+<script src="data/parts_data.js"></script>
+<script src="data/studio_data.js"></script>
+<script src="data/glb_data.js"></script>
+<script src="assets/studio.js"></script>
+</body>
+</html>
